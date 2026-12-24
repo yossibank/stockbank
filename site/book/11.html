@@ -122,7 +122,7 @@
 </section>
 </article></div>
 </main>
-<script src="../js/parts.js"></script><script src="book.js"></script>
+<script src="../js/words.js"></script><script src="../js/parts.js"></script><script src="../js/progress.js"></script><script src="book.js"></script>
 <script>
 play('fee',[['m','毎月の積み立て',1,10,1,3,v=>v+'万円'],['r','費用を引く前の見返り',1,8,.5,5,v=>v+'%'],['f','毎年の費用',0,2.5,.1,1.5,v=>v.toFixed(1)+'%'],['y','続ける年数',5,40,5,30,v=>v+'年']],(v,w)=>{const s=r=>{const q=(1+r/100)**(1/12),p=[0];let a=0;for(let i=1;i<=v.y*12;i++){a=(a+v.m)*q;if(i%12==0)p.push(a)}return p},a=s(v.r),b=s(v.r-v.f),n=v.y,k=v.m*12*n;return lines(w,260,[{p:a,c:C2,n:'費用が0%'},{p:b,c:C1,n:'費用を払う',w:3},{p:a.map((_,i)=>v.m*12*i),c:C3,n:'入れたお金'}],{lo:0,f:yen,x:[[0,'始め'],[n,n+'年']],al:'積み立ての合計（万円）'})+`<p style="margin:12px 0 0">費用で失うのは<b>${yen(a[n]-b[n])}万円</b>。儲けの${((a[n]-b[n])/(a[n]-k)*100).toFixed(0)}%に当たります。</p>`});
 play('dca',[['b','2回目',300,2000,50,800,v=>yen(v)+'円'],['c','3回目',300,2000,50,500,v=>yen(v)+'円'],['d','4回目',300,2000,50,800,v=>yen(v)+'円'],['e','5回目',300,2000,50,1000,v=>yen(v)+'円']],v=>{const p=[1000,v.b,v.c,v.d,v.e],u=p.reduce((a,x)=>a+1e4/x,0),x=u*v.e,y=50*v.e;return nums([['平均の買値',yen(5e4/u)+'円']])+bars([['積み立て',x,yen(x)+'円',x>=y?'up':'mu'],['最初に一括',y,yen(y)+'円',y>x?'up':'mu']],Math.max(x,y))});

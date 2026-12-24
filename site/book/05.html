@@ -115,7 +115,7 @@
 </section>
 </article></div>
 </main>
-<script src="../js/parts.js"></script><script src="book.js"></script>
+<script src="../js/words.js"></script><script src="../js/parts.js"></script><script src="../js/progress.js"></script><script src="book.js"></script>
 <script>
 play('lever',[['f','費用のうち固定費',10,90,1,46,v=>v+'%'],['s','売上の変化',-40,40,1,-10,v=>sg(v)+'%']],v=>{const F=1850*v.f/100,V=1850-F,n=(2000-V)*(1+v.s/100)-F,m=(2000-V)/150,b=F/(1-V/2000);return bars([['前の営業利益',150,'150億円','mu'],['今の営業利益',n,yen(n).replace('-','−')+'億円',n>=0?'up':'dn']],Math.max(150,Math.abs(n)))+`<p style="margin:12px 0 0">営業利益の変化は<b>${sg((n/150-1)*100)}%</b>。売上の変化が、約${m.toFixed(1)}倍に拡大されています。赤字になる売上は${yen(b)}億円（今より${((1-b/2000)*100).toFixed(0)}%減）です。</p>`});
 play('price',[['p','値段の変化',-20,20,1,3,v=>sg(v)+'%'],['q','売れる数の変化',-30,40,1,0,v=>sg(v)+'%']],v=>{const n=20*(1+v.q/100)*(100*(1+v.p/100)-50)-850,k=100+v.p-50,b=(50/k-1)*100;return bars([['前の営業利益',150,'150億円','mu'],['今の営業利益',n,yen(n).replace('-','−')+'億円',n>=150?'up':'dn']],Math.max(150,Math.abs(n)))+`<p style="margin:12px 0 0">この値段で前と同じ利益になるのは、数が<b>${sg(b,1)}%</b>の時です。</p>`});

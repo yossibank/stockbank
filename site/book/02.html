@@ -130,7 +130,7 @@
 </section>
 </article></div>
 </main>
-<script src="../js/parts.js"></script><script src="book.js"></script>
+<script src="../js/words.js"></script><script src="../js/parts.js"></script><script src="../js/progress.js"></script><script src="book.js"></script>
 <script>
 play('split',[['e','今の1株の利益',40,200,5,120,v=>v+'円'],['p','今の期待（PER）',5,40,1,12,v=>v+'倍']],v=>{const x=v.e*v.p,a=v.e/100-1,b=v.p/15-1,c=x/1500-1;return nums([['株価',yen(x)+'円',cl(c)],['変化',sg(c*100,1)+'%',cl(c)]])+pivot([['利益の変化',a*100,sg(a*100)+'%'],['期待の変化',b*100,sg(b*100)+'%'],['株価の変化',c*100,sg(c*100,1)+'%']],170)+`<p style="margin:12px 0 0">${(1+a).toFixed(2)} × ${(1+b).toFixed(2)} ＝ <b>${(1+c).toFixed(2)}</b></p>`});
 play('shrink',[['a','買った時のPER',10,80,5,40,v=>v+'倍'],['b','落ち着いた後のPER',5,40,1,20,v=>v+'倍'],['g','利益の伸び（年）',3,30,1,15,v=>v+'%']],(v,w)=>{const y=Math.log(v.a/v.b)/Math.log(1+v.g/100),p=Array.from({length:11},(_,i)=>100*(1+v.g/100)**i*v.b),n=v.a*100;return lines(w,240,[{p,c:C1,n:'縮んだ後のPERで見た株価',w:3},{p:p.map(()=>n),c:C2,n:'買った時の株価'}],{f:yen,x:[[0,'今'],[5,'5年後'],[10,'10年後']],al:'期待が縮んだ後の株価と、買った時の株価'})+`<p style="margin:12px 0 0">${y<=0?'期待が縮んでいないので、待つ必要はありません。':`利益が伸びて元の株価に追いつくまで、<b>約${y.toFixed(1)}年</b>かかります。`}</p>`});

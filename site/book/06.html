@@ -115,7 +115,7 @@
 </section>
 </article></div>
 </main>
-<script src="../js/parts.js"></script><script src="book.js"></script>
+<script src="../js/words.js"></script><script src="../js/parts.js"></script><script src="../js/progress.js"></script><script src="book.js"></script>
 <script>
 play('grow',[['g','売上の伸び（月）',0,30,1,20,v=>v+'%'],['m','代金を待つ月数',0,4,1,2,v=>v+'か月']],(v,w)=>{const g=1+v.g/100,p=[100];let c=100,pr=0,z=0;for(let t=1;t<=12;t++){const s=100*g**(t-1);c+=100*g**(t-1-v.m)-.8*s-10;pr+=.2*s-10;p.push(c);if(c<0&&!z)z=t}return lines(w,260,[{p,c:C1,n:'残る現金',w:3}],{zero:1,f:yen,x:[[0,'始め'],[6,'6か月'],[12,'12か月']],al:'残る現金の動き'})+`<p style="margin:12px 0 0">${z?`<b>${z}か月目</b>に現金が無くなります。`:'12か月の間、現金は無くなりません。'}同じ12か月の利益の合計は<b>${yen(pr)}</b>です。</p>`});
 draw('accr',()=>bars([['1年目',10.4,'10.4%','up'],['2年目',4.8,'4.8%','ca'],['3年目',3.8,'3.8%','mu']],12));

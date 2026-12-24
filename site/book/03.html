@@ -129,7 +129,7 @@
 </section>
 </article></div>
 </main>
-<script src="../js/parts.js"></script><script src="book.js"></script>
+<script src="../js/words.js"></script><script src="../js/parts.js"></script><script src="../js/progress.js"></script><script src="book.js"></script>
 <script>
 play('walk',[['q','成行で買う株数',100,6000,100,1000,v=>yen(v)+'株']],v=>{const b=[[1001,300],[1002,500],[1005,1200],[1010,5000]];let q=v.q,s=0;const r=b.map(([p,n])=>{const k=Math.min(q,n);q-=k;s+=k*p;return[p+'円',k,yen(k)+'株',k?'ca':'mu']});const a=s/v.q;return bars(r)+`<p style="margin:12px 0 0">平均の値段は<b>${a.toFixed(1)}円</b>。画面の1,000円より、合計で<b>${yen(s-1000*v.q)}円</b>多く払います。</p>`});
 play('cost',[['n','1年の売買（往復）',1,100,1,24,v=>v+'回'],['c','1往復の費用',.1,2,.1,.5,v=>v.toFixed(1)+'%']],v=>{const x=(1-(1-v.c/100)**v.n)*100;return nums([['1年で費用に消える割合',x.toFixed(1)+'%','dn']])+bars([['100万円から消える額',x,yen(x*1e4)+'円','dn']],100)+`<p style="margin:12px 0 0">値段が何も変わらなくても、100万円は<b>${yen(1e6-x*1e4)}円</b>になります。</p>`});

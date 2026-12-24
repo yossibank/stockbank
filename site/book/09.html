@@ -104,7 +104,7 @@
 </section>
 </article></div>
 </main>
-<script src="../js/parts.js"></script><script src="book.js"></script>
+<script src="../js/words.js"></script><script src="../js/parts.js"></script><script src="../js/progress.js"></script><script src="book.js"></script>
 <script>
 play('fx',[['d','差し引きのドル（年）',-10,20,1,4,v=>sg(v)+'億ドル'],['y','円安（＋）・円高（−）',-30,30,1,10,v=>sg(v)+'円']],v=>{const x=v.d*v.y;return bars([['前の営業利益',200,'200億円','mu'],['今の営業利益',Math.max(0,200+x),yen(200+x).replace('-','−')+'億円',x>=0?'up':'dn']],Math.max(200,200+x))+`<p style="margin:12px 0 0">1円で<b>${sg(v.d)}億円</b>動く会社です。この為替では、利益が<b>${sg(x)}億円（${sg(x/2)}%）</b>変わります。</p>`});
 draw('cyc',()=>bars([['広がった時期',71,'71か月','up'],['縮んだ時期',19,'19か月','dn']],80));

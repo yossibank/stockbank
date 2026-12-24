@@ -10,6 +10,20 @@ const KEY='kabu-lab',defs=sl=>Object.fromEntries(sl.map(s=>[s[0],s[5]]));
 const MAP=[['n','1年に売る数',20000,90000,1000,50000,F.ko],['p','1個の値段',140,280,5,200,F.yen],['m','材料費（売上に対して）',15,60,1,35,F.pc],['f','固定費（家賃・給料）',200,900,10,500,F.man],['g','期待される成長（10年・毎年）',-5,20,.5,2.5,F.pc],['r','金利に応じて求める見返り',5,12,.25,8,F.pc],['s','株数',600,2000,50,1000,F.sh],['d','配当に回す割合',0,100,5,30,F.pc]];
 const EV=[['人気商品が出た',{n:57000,g:5},'売れる数と期待が同時に増えます。株価は、利益の伸びより大きく動きます。'],['小麦が値上がり',{m:42},'材料費率が上がると、売上は同じでも利益が半分近くに減ります。'],['値上げに成功',{p:215,m:33,n:49000},'客が少し減っても、値上げの分はほとんど利益に残ります。'],['金利が上がった',{r:10},'店の利益は何も変わりません。求める見返りが上がり、値段だけが下がります。'],['期待だけが膨らむ',{g:11},'利益は同じで、期待だけで上がった株価です。期待が冷えれば元に戻ります。'],['増資で株数が増えた',{s:1300},'集めたお金がまだ利益を生んでいない間は、1株の取り分が薄まります。'],['不景気',{n:43000,g:0},'客が14%減るだけで、固定費が重くのしかかり、利益が大きく減ります。']];
 const calcMap=v=>{const a=v.n*v.p/1e4,o=a-a*v.m/100-v.f,n=o>0?o*2/3:o,e=n*1e4/v.s,per=fairPER(v.g/100,v.r/100),px=Math.round(Math.max(0,e*per)/10)*10,dv=e>0?e*v.d/100:0;return{a,o,n,e,per,px,dv,y:px?dv/px*100:0}};
+// 株価を「1株の利益 × PER」の四角で描く。b=最初、c=今。増えた分は色、減った分は点線の枠
+const area=(b,c,w)=>{if(c.e<=0||!c.px)return'<p class="say">1株の利益が無いので、四角が作れません。株価は、財産や立ち直りへの期待で決まります。</p>';
+ const h=340,L=62,R=14,B=44,e0=Math.min(b.e,c.e),p0=Math.min(b.per,c.per),kx=(w-L-R)/Math.max(b.e,c.e),ky=(h-B-14)/Math.max(b.per,c.per),y0=h-B,r10=n=>Math.round(n/10)*10;
+ const de=c.e-b.e,dp=c.per-b.per,sm=x=>Math.abs(x)<1e-9,D=[['利益',de,p0,L+e0*kx,y0,'var(--s2)'],['期待',dp,e0,L,y0-p0*ky,'var(--s3)'],['両方',de*dp>0?de:0,Math.abs(dp),L+e0*kx,y0-p0*ky,'var(--s23)']].filter(x=>!sm(x[1])).map(([n,d,o,x,y,f],i)=>{const W=n==='期待'?e0*kx:Math.abs(de)*kx,H=n==='利益'?p0*ky:Math.abs(dp)*ky;return{n,up:d>0,v:r10(Math.abs(d)*o),x,y:y-H,W,H,f}});
+ // 四捨五入の端数は、増えた分と減った分の一番大きい所で合わせ、足し算を株価とぴったりにする
+ const sum=u=>D.filter(d=>d.up===u).reduce((s,d)=>s+d.v,0),big=u=>D.filter(d=>d.up===u).sort((x,y)=>y.v-x.v)[0],keep=D.some(d=>!d.up)?(big(true)?r10(e0*p0):c.px):b.px;
+ if(big(true))big(true).v+=c.px-keep-sum(true);if(big(false))big(false).v+=b.px-keep-sum(false);
+ const lab=(x,y,W,H,a,n)=>W<104||H<26?'':H<54?(W<190?tx(x+W/2,y+H/2+6,n,{a:'middle',c:'n'}):tx(x+W/2,y+H/2+6,`${a}　<tspan class="n">${n}</tspan>`,{a:'middle'})):tx(x+W/2,y+H/2-5,a,{a:'middle'})+tx(x+W/2,y+H/2+17,n,{a:'middle',c:'n'});
+ const nm=d=>d.n+(d.up?'が増えた分':'が減った分'),am=d=>(d.up?'＋':'−')+yen(d.v)+'円',kn=D.some(d=>!d.up)?'残った分':D.length?'最初の株価':'今の株価',lost=D.some(d=>!d.up);
+ const box=(x,y,W,H,f,o='')=>rc(x+1,y+1,W-2,H-2,f,'rx="5"'+o),ax=(v,k,m)=>k===1?tx(Math.max(L+24,Math.min(w-R-22,L+v*kx)),y0+18,yen(v)+'円',{a:'middle',c:m}):tx(L-6,Math.max(16,y0-v*ky+5),v.toFixed(1)+'倍',{a:'end',c:m});
+ const nx=Math.abs(de)*kx>52,ny=Math.abs(dp)*ky>17;
+ return svg(w,h,`1株の利益 ${yen(c.e)}円 × PER ${c.per.toFixed(1)}倍 ＝ ${yen(c.px)}円`,box(L,y0-p0*ky,e0*kx,p0*ky,'var(--s1)')+lab(L,y0-p0*ky,e0*kx,p0*ky,kn,yen(keep)+'円')+D.map(d=>box(d.x,d.y,d.W,d.H,d.up?d.f:'#fff',d.up?'':' stroke="var(--dn)" stroke-width="1.5" stroke-dasharray="5 4"')+lab(d.x,d.y,d.W,d.H,nm(d),am(d))).join('')
+  +`<path d="M${L} 4V${y0}H${w-4}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`+(nx?ax(b.e,1):'')+ax(c.e,1,'n')+(ny?ax(b.per,0):'')+ax(c.per,0,'n')+tx(L,h-6,'1株の利益 →'))
+  +`<div class="leg" id="as"><span><i style="background:var(--s1)"></i>${kn} ${yen(keep)}円</span>${D.map(d=>`<span><i ${d.up?`style="background:${d.f}"`:'class="x"'}></i>${nm(d)} ${am(d)}</span>`).join('')}</div>${lost?'<p class="cap">点線の枠は、最初の株価から消えた分です。</p>':''}`};
 const CASE0={name:'見本の会社',price:2025,eps:135,bps:1125,div:45,eq:50,opm:9,cf:'y',past:6,peer:14,r:8,cap:100,risk:2,stop:1800,maxw:20,g1:-5,p1:10,g2:5,p2:14,g3:10,p3:18,why:'本業の利益率が3年続けて良くなっている。',anti:'原料が上がると、利益率が元に戻るかもしれない。',sell:'営業利益率が2回続けて前年を下回ったら売る。',date:''};
 const BLANK=Object.fromEntries(Object.keys(CASE0).map(k=>[k,'']));Object.assign(BLANK,{cf:'',r:8,risk:2,maxw:10,name:'新しい銘柄'});
 let S={};
@@ -27,7 +41,7 @@ const stop=()=>{clearInterval(timer);timer=null};
 const copy=async(b,t)=>{const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='コピーしました'}catch{b.textContent='コピーできません。文字を選んでください'}setTimeout(()=>b.textContent=o,2200)};
 
 const P={
-home(){const v=S.map;app.innerHTML=T(`<div class="split"><div class="field"><h1>1つ動かすと、株価まで全部つながる</h1><p>小さなパン屋を1軒、1,000株に分けました。つまみを動かし、利益と期待がどう株価になるかを見てください。</p><div class="pin"><div class="price" id="mp"></div></div><p id="ms"></p><div class="pr" id="ev">${EV.map((e,i)=>`<button data-i="${i}">${e[0]}</button>`).join('')}<button data-i="-1">最初に戻す</button></div><div id="mctl"></div></div><div><div class="stay"><ul class="chain" id="mc"></ul><p class="cap">棒は、最初の状態からの変化です。右が増えた、左が減った。項目の名前を押すと、その章が開きます。</p></div></div></div>
+home(){const v=S.map;app.innerHTML=T(`${RD.strip('book/')}<div class="split"><div class="field"><h1>1つ動かすと、株価まで全部つながる</h1><p>小さなパン屋を1軒、1,000株に分けました。つまみを動かし、利益と期待がどう株価になるかを見てください。</p><div class="pin"><div class="price" id="mp"></div></div><p id="ms"></p><div class="pr" id="ev">${EV.map((e,i)=>`<button data-i="${i}">${e[0]}</button>`).join('')}<button data-i="-1">最初に戻す</button></div><div id="mctl"></div></div><div><div class="stay"><ul class="chain" id="mc"></ul><p class="cap">棒は、最初の状態からの変化です。右が増えた、左が減った。項目の名前を押すと、その章が開きます。</p><div class="area"><h2>四角の広さが、株価になる</h2><p>横が1株の利益、縦が期待（PER）です。</p><div id="ar"></div></div></div></div></div>
  
  <section class="band field"><div class="in"><h2>理解から実用まで、この順で進む</h2><div class="cols"><div><h3><a href="#learn">1. 13章でしくみをつかむ</a></h3><p>どの章も、基礎・応用・実践・まとめの順です。動かせる図と、自分の数字を入れる計算機が付きます。</p><h3><a href="#cases">2. 12の場面で判断する</a></h3><p>「好決算なのに急落」など、本番で迷う場面を先に経験します。</p><h3><a href="#trade">3. 仮想の100万円で売買する</a></h3><p>損切りと買った理由まで記録し、自分のクセを数字で見ます。</p></div><div><h3><a href="#my">4. 本物の銘柄を計算する</a></h3><p>割高さ、3年後の3つの筋書き、買う株数を出し、投資メモにまとめます。</p><h3><a href="#guide">5. 決算を読み、手順どおりに買う</a></h3><p>決算短信の見本を押して読み、口座の準備から見直しまでを確かめます。</p><h3><a href="#helper">補助. AIに集める仕事を任せる</a></h3><p>開示と優待の情報を集めて要約させます。判断は自分で行います。</p></div></div></div></section>`);
  $('mctl').innerHTML=ctl('mp1',MAP,v);
@@ -36,8 +50,9 @@ home(){const v=S.map;app.innerHTML=T(`<div class="split"><div class="field"><h1>
   $('ms').textContent=S.ev>=0?EV[S.ev][2]:Math.abs(dp)<.05?'今の1株の値段。最初の状態です。':`最初の状態から ${sg(dp,0)}%`;
   const R=[['売上',5,F.man(c.a),'数 × 値段',d(c.a,b.a)],['営業利益',5,sgn(c.o)+'万円','売上 − 材料費 − 固定費',d(c.o,b.o)],['1株の利益',2,sgn(c.e)+'円','税金などを引き、株数で割る',d(c.e,b.e)],['期待 PER',7,c.per.toFixed(1)+'倍','成長の期待と、金利で決まる',d(c.per,b.per)],['株価',2,c.px?yen(c.px)+'円':'—','1株の利益 × PER',dp],['1株の配当',8,yen(c.dv)+'円','1株の利益 × 配当に回す割合',d(c.dv,b.dv)],['配当利回り',8,c.px?c.y.toFixed(1)+'%':'—','配当 ÷ 株価',c.px?d(c.y,b.y):0]];
   $('mc').innerHTML=R.map(([n,ch,x,f,q])=>`<li><div><a href="#ch-${ch}">${n}</a></div><i role="presentation"><b class="${q>=0?'up':'dn'}" style="width:${Math.min(50,Math.abs(q)/2)}%"></b></i><em class="${Math.abs(q)<.5?'':cl(q)}">${Math.abs(q)<.5?'±0%':sg(q,0)+'%'}</em><span>${x}<small>＝ ${f}</small></span></li>`).join('');
+  $('ar').innerHTML=area(b,c,$('ar').clientWidth);
   document.querySelectorAll('#ev button').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.i===S.ev&&S.ev>=0))};
- bindCtl('mp1',MAP,v,()=>{S.ev=-1;up()});$('ev').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;S.ev=+i;Object.assign(v,defs(MAP),i>=0?EV[i][1]:{});setCtl('mp1',MAP,v);up();save()};up()},
+ bindCtl('mp1',MAP,v,()=>{S.ev=-1;up()});$('ev').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;S.ev=+i;Object.assign(v,defs(MAP),i>=0?EV[i][1]:{});setCtl('mp1',MAP,v);up();save()};up();redraw=up},
 
 learn(){const n=CH.filter(c=>S.done[c.n]).length,TL=['var(--s1l)','var(--s2l)','#e2f5f8','var(--s3l)'];app.innerHTML=`<section class="band field"><div class="in"><h1>13章で、しくみから守り方まで</h1><p>どの章も「基礎・応用・実践・まとめ」の順です。前から順に読むのがおすすめです。知っている章は、まとめの確認問題だけ解いて飛ばせます。</p><p><b>${n} / 13章</b> の確認問題に正解しました。</p><p><a href="book/index.html">本で読む株式投資：手計算と実例で深める13章</a></p></div></section><section class="band"><div class="in">${GROUPS.map((g,i)=>`<h2>${g}</h2><ol class="tiles" style="--tl:${TL[i]}">${CH.filter(c=>c.g===i).map(c=>`<li><a href="#ch-${c.n}">${c.pic}<div><em>第${c.n}章${S.done[c.n]?'　✓ 正解済み':''}</em><b>${c.t}</b><small>${c.s}</small></div></a></li>`).join('')}</ol>`).join('')}</div></section>`},
 
@@ -168,7 +183,7 @@ $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 // 狭い画面の表に、見出しを付ける
 const mo=new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.colSpan>1?'2つの枠で共通':c.closest('table').rows[0].cells[i]?.textContent||''}});mo.observe(app,{childList:true,subtree:true});
 let rw=innerWidth,rt;addEventListener('resize',()=>{if(innerWidth===rw)return;rw=innerWidth;clearTimeout(rt);rt=setTimeout(()=>redraw&&redraw(),120)});
-const start=d=>{load(d);addEventListener('hashchange',route);route()};
+const start=d=>{load(d);addEventListener('hashchange',route);addEventListener('pageshow',e=>e.persisted&&route());route()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
 window.__S=()=>S;
 }

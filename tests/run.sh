@@ -17,10 +17,11 @@ for part in 360 390 700 1280 ops book360 book1280; do
   "$chrome" --headless=new --disable-gpu --no-first-run --user-data-dir="$tmp/$part" --virtual-time-budget=60000 --timeout=45000 \
     --dump-dom "http://127.0.0.1:$port/tests/$page.html?part=$part" >"$tmp/$part.html" 2>/dev/null & pids+=($!)
 done
+node tests/realtime.js "$chrome" "http://127.0.0.1:$port/tests/book.html?part=bookread" "$tmp/bookread" >"$tmp/bookread.html" & pids+=($!)
 ( sleep 50; kill "${pids[@]}" 2>/dev/null ) & guard=$!
 wait "${pids[@]}"
 kill $guard 2>/dev/null
-for part in 360 390 700 1280 ops book360 book1280; do
+for part in 360 390 700 1280 ops book360 book1280 bookread; do
   perl -0ne 'print $1 if /<pre id="o">(.*?)<\/pre>/s' "$tmp/$part.html" >"$tmp/$part.txt"; echo >>"$tmp/$part.txt"
   if ! grep -q '^OK' "$tmp/$part.txt" || grep -Eq '^(NG|ERR|EXC)' "$tmp/$part.txt"; then fail=1; echo "NG 画面 $part"; cat "$tmp/$part.txt"; else echo "OK 画面 $part $(grep -c '^OK' "$tmp/$part.txt") 件"; fi
 done

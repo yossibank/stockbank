@@ -1,14 +1,15 @@
 <!DOCTYPE html><html lang="ja"><meta charset="utf-8"><title>本の画面の確認</title><body><pre id=o></pre><script>
 // 本のページを開き、はみ出し・壊れた数字・図表の番号・出典・リンク・つまみの端の値を確かめる
-const out=[],ng=(n,x)=>out.push('NG '+n+' '+x),w=ms=>new Promise(r=>setTimeout(r,ms)),wd=+new URLSearchParams(location.search).get('part').slice(4);
+const out=[],ng=(n,x)=>out.push('NG '+n+' '+x),w=ms=>new Promise(r=>setTimeout(r,ms)),part=new URLSearchParams(location.search).get('part').slice(4),wd=+part;
 const P=['index',...Array.from({length:13},(_,i)=>String(i+1).padStart(2,'0')),'appendix'];
 const one=async p=>{const f=document.createElement('iframe');f.style.cssText=`width:${wd}px;height:900px`;f.src=`../site/book/${p}.html`;
  const ld=new Promise(r=>f.onload=r);document.body.append(f);await ld;await w(300);
- const D=f.contentDocument,V=f.contentWindow,A=D.querySelector('article'),bad=()=>{const t=A.textContent.match(/.{0,20}(NaN|undefined|Infinity|\*\*|\]\(|e\+\d).{0,20}/);if(t)return t[0];const o=[...A.querySelectorAll('output,svg text,td,b')].find(x=>/\d\.\d{6}/.test(x.textContent));return o&&o.textContent};
+ const D=f.contentDocument,V=f.contentWindow;const A=D.querySelector('article'),bad=()=>{const t=A.textContent.match(/.{0,20}(NaN|undefined|Infinity|\*\*|\]\(|e\+\d).{0,20}/);if(t)return t[0];const o=[...A.querySelectorAll('output,svg text,td,b')].find(x=>/\d\.\d{6}/.test(x.textContent));return o&&o.textContent};
  const over=()=>{const e=D.documentElement;const x=[...A.querySelectorAll('table,svg,.bars,.f,.q')].find(x=>x.scrollWidth>x.clientWidth+1&&x.tagName!=='svg'||x.getBoundingClientRect().right>e.clientWidth+1);return x?(x.className||x.tagName)+' '+x.textContent.slice(0,30):Math.max(0,e.scrollWidth-e.clientWidth)};
  if(!D.querySelector('.top')||!D.querySelector('footer'))ng(p,'部品が動いていない');
  if(bad())ng(p,bad());const o0=over();if(o0)ng(p,'はみ出し '+o0);
  for(const r of A.querySelectorAll('input[type=range]')){const s=r.value;for(const v of[r.min,r.max]){r.value=v;r.oninput();if(bad())ng(p,`${r.id}=${v} ${bad()}`);if(!o0&&over())ng(p,`${r.id}=${v} はみ出し ${over()}`)}for(let k=1;k<25;k++){r.value=+r.min+(r.max-r.min)*k/25;r.oninput();if(bad())ng(p,`${r.id}=${r.value} ${bad()}`)}r.value=s;r.oninput()}
+ if(+p){const T=V.eval(`TERMS[${+p}]`).split(' '),B=[...A.querySelectorAll('button.w')];if(B.length!==T.length)ng(p,'余白の用語 '+T.filter(t=>!B.some(b=>b.textContent===t)));B.forEach(b=>b.click());const o=over();if(o)ng(p,'用語を開くと、はみ出し '+o);if(A.querySelectorAll('aside.tm.op').length!==T.length||[...A.querySelectorAll('aside.tm')].some(e=>!e.offsetHeight))ng(p,'用語が開かない')}
  if(p!=='index'){const N=[...A.querySelectorAll('figure>.t>span')].map(x=>x.textContent),pre=p==='appendix'?'付':String(+p);
   for(const k of'図表')N.filter(x=>x[0]===k).forEach((x,i)=>{if(x!==`${k}${pre}-${i+1}`)ng(p,'番号 '+x)});
   for(const e of A.querySelectorAll('p:not(.t),li,figcaption,td'))for(const m of e.textContent.matchAll(/[図表](?:\d+|付)-\d+/g))if(m[0].slice(1).startsWith(pre+'-')&&!N.includes(m[0]))ng(p,'無い図表 '+m[0]);
@@ -18,5 +19,16 @@ const one=async p=>{const f=document.createElement('iframe');f.style.cssText=`wi
  for(const a of D.querySelectorAll('a[href]')){const u=new URL(a.href);if(u.origin===location.origin&&u.pathname!==V.location.pathname)LN.add(u.pathname);else if(u.origin===location.origin&&u.hash&&!D.getElementById(u.hash.slice(1)))ng(p,'リンク '+u.hash)}
  f.remove()};
 const LN=new Set();
-(async()=>{try{for(let i=0;i<P.length;i+=5)await Promise.all(P.slice(i,i+5).map(one));for(const l of LN)if(!(await fetch(l)).ok)ng('リンク',l);if(!out.length)out.push('OK 本 '+P.length+' ページ '+wd)}catch(e){out.push('EXC '+e.stack)}document.getElementById('o').textContent=out.join('\n')})();
+// 読んだ節の記録、目次の印、「続きから読む」を、実際に送って確かめる
+const reads=async()=>{const ck=(n,c,x='')=>{if(!c)ng(n,x)},f=document.createElement('iframe');f.style.cssText='position:fixed;inset:0;width:390px;height:600px;border:0';document.body.append(f);
+ const go=async u=>{await new Promise(r=>{f.onload=r;f.src='../site/'+u});await w(500);return f.contentDocument},rec=()=>JSON.parse(localStorage.getItem('kabu-book')||'{}'),bot=async(D,i)=>{D.defaultView.scrollTo(0,D.querySelector(`.end[data-i="${i}"]`).getBoundingClientRect().top+D.defaultView.scrollY-400);await w(1500)};
+ localStorage.clear();let D=await go('index.html');ck('帯',!D.querySelector('.cont'),'読む前に出ている');
+ D=await go('book/01.html');const t=D.querySelectorAll('.end').length;ck('開いただけ',!rec().r?.[1],JSON.stringify(rec()));
+ await bot(D,2);ck('読んだ節',''+rec().r?.[1]?.d==='2',JSON.stringify(rec()));ck('目次の印',D.querySelectorAll('.mb a.rd').length===1&&D.querySelectorAll('.toc a.rd').length===1);ck('途中の印',D.getElementById('state').textContent==='読んでいる途中');
+ D.querySelector('.mb summary').click();D.querySelectorAll('.mb a')[6].click();await w(1500);ck('飛ばした節',!rec().r[1].d.includes(6),JSON.stringify(rec()));ck('帯を閉じる',!D.querySelector('.mb').open);ck('最後の場所',''+rec().at==='1,7',rec().at);
+ D=await go('index.html');ck('トップの帯',/の 1-7 から/.test(D.querySelector('.cont')?.textContent)&&D.querySelector('.cont a').getAttribute('href')==='book/01.html#s7',D.querySelector('.cont')?.textContent);
+ localStorage.setItem('kabu-book',JSON.stringify({r:{1:{d:Array.from({length:t-1},(_,i)=>i+1),t}},at:[1,t-1]}));D=await go('book/01.html');await bot(D,t);ck('読了',D.getElementById('state').textContent==='読了',JSON.stringify(rec()));
+ D=await go('book/index.html');ck('次の章へ',/第2章/.test(D.querySelector('.cont')?.textContent)&&/1 \/ 13章を読了/.test(D.querySelector('.cont').textContent),D.querySelector('.cont')?.textContent);ck('目次の読了',D.querySelectorAll('.toclist .rd').length===1);
+ localStorage.setItem('kabu-book','{"r":{"1":5,"99":{"d":[1],"t":1}},"at":"x"}');D=await go('index.html');ck('壊れた記録',!D.querySelector('.cont')&&!!D.getElementById('mp'));if(!out.length)out.push('OK 読んだ所の記録')};
+(async()=>{try{if(part==='read')await reads();else{for(let i=0;i<P.length;i+=5)await Promise.all(P.slice(i,i+5).map(one));for(const l of LN)if(!(await fetch(l)).ok)ng('リンク',l);if(!out.length)out.push('OK 本 '+P.length+' ページ '+wd)}}catch(e){out.push('EXC '+e.stack)}document.getElementById('o').textContent=out.join('\n')})();
 </script>
