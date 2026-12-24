@@ -9,9 +9,9 @@ const $=i=>document.getElementById(i),W=e=>Math.max(260,Math.floor(e.clientWidth
 // 縦の棒。a=[[名前,値,色,値の文字]]
 const col=(w,h0,a,o={})=>{const m=o.max||Math.max(...a.map(x=>x[1])),b=(w-8)/a.length;return svg(w,h0,o.al,a.map(([n,v,c,t],i)=>{const hh=(h0-62)*v/m,x=4+i*b;return rc(x+b*.12,h0-34-hh,b*.76,hh,c,'rx="4"')+tx(x+b/2,h0-41-hh,t,{a:'middle',c:'dk'})+tx(x+b/2,h0-12,n,{a:'middle'})}).join('')+`<path d="M4 ${h0-34}H${w-4}" stroke="var(--ink)" stroke-width="1.5"/>`)};
 const DRAW=[],draw=(id,f)=>DRAW.push([id,f]);
-// つまみの付いた図。sl=[[名前,説明,最小,最大,刻み,初めの値,表し方]]
-const play=(id,sl,f)=>{const e=$(id);e.innerHTML=`<div class="ctl">${sl.map(s=>`<label class="r" for="${id}-${s[0]}"><span>${s[1]}<output id="${id}-${s[0]}-o"></output></span><input type="range" id="${id}-${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]}" value="${s[5]}"></label>`).join('')}</div><div id="${id}-d"></div>`;
- const go=()=>{const v={};for(const s of sl){v[s[0]]=+$(`${id}-${s[0]}`).value;$(`${id}-${s[0]}-o`).textContent=s[6](v[s[0]])}$(id+'-d').innerHTML=f(v,W($(id+'-d')))};sl.forEach(s=>$(`${id}-${s[0]}`).oninput=go);DRAW.push([null,go])};
+// つまみの付いた図。sl=[[名前,説明,最小,最大,刻み,初めの値,表し方]]。図の置き場の id は、つまみの id（id-名前）と重ならない名前にする
+const play=(id,sl,f)=>{const e=$(id);e.innerHTML=`<div class="ctl">${sl.map(s=>`<label class="r" for="${id}-${s[0]}"><span>${s[1]}<output id="${id}-${s[0]}-o"></output></span><input type="range" id="${id}-${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]}" value="${s[5]}"></label>`).join('')}</div><div id="${id}-view"></div>`;
+ const go=()=>{const v={};for(const s of sl){v[s[0]]=+$(`${id}-${s[0]}`).value;$(`${id}-${s[0]}-o`).textContent=s[6](v[s[0]])}$(id+'-view').innerHTML=f(v,W($(id+'-view')))};sl.forEach(s=>$(`${id}-${s[0]}`).oninput=go);DRAW.push([null,go])};
 // 節の目次。広い画面は横に、狭い画面は上の帯に出す。最後まで読んだ節には印を付ける
 const LINK=H=>H.map((x,i)=>`<a href="#s${i+1}">${x.innerHTML.replace(/<i>(.*?)<\/i>/,'$1　')}</a>`).join('');
 const plain=(n,art,H)=>{document.querySelector('.toc').innerHTML=LINK(H);return()=>{}};
