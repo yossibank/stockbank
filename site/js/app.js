@@ -183,7 +183,7 @@ $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 // 狭い画面の表に、見出しを付ける
 const mo=new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.colSpan>1?'2つの枠で共通':c.closest('table').rows[0].cells[i]?.textContent||''}});mo.observe(app,{childList:true,subtree:true});
 let rw=innerWidth,rt;addEventListener('resize',()=>{if(innerWidth===rw)return;rw=innerWidth;clearTimeout(rt);rt=setTimeout(()=>redraw&&redraw(),120)});
-const start=d=>{load(d);addEventListener('hashchange',route);addEventListener('pageshow',e=>e.persisted&&route());route()};
+const start=d=>{load(d);addEventListener('hashchange',route);addEventListener('pageshow',e=>e.persisted&&$('mp')&&route());route()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
 window.__S=()=>S;
 }
