@@ -1,8 +1,10 @@
 // 「本で読む」の全ページで使う。節の番号・目次・前後の章・図の描き直し
+// 付録は14、実践編1は15。並びは、13章・実践編・付録
+const NAME=n=>n===14?'付録':n===15?'実践編1':`第${n}章`,TITLE=n=>n===14?'計算式と確認表':n===15?'本物の決算書を、1社分読み切る':BOOK[n-1][0],FILE=n=>n===14?'appendix.html':n===15?'practice-01.html':RD.href(n),MARK=n=>n===14?'付':n===15?'実1':n,ORDER=[...BOOK.map((_,i)=>i+1),15,14];
 // 先に読むとよい章
-const PRE={2:[1],3:[1],4:[3],5:[2],6:[5],7:[2,5],8:[6,7],9:[5,7],10:[9],11:[10],12:[3,10],13:[8,11]};
+const PRE={2:[1],3:[1],4:[3],5:[2],6:[5],7:[2,5],8:[6,7],9:[5,7],10:[9],11:[10],12:[3,10],13:[8,11],15:[5,6,7]};
 // 余白に意味を出す用語。words.js にある名前だけを使う
-const TERMS={1:'時価総額 増資 純利益 配当 EPS PER 決算短信',2:'EPS PER 決算',3:'成行注文 約定 出来高 信用取引 受渡日',4:'ろうそく足 移動平均線 出来高 損切り',5:'損益計算書 営業利益 固定費 変動費 営業利益率 純利益 決算短信',6:'貸借対照表 キャッシュフロー フリーキャッシュフロー 自己資本比率 減損 有価証券報告書 PER',7:'PER EPS BPS PBR ROE 自社株買い',8:'配当性向 配当利回り 減配 自社株買い 権利確定日 フリーキャッシュフロー ROE',9:'為替 営業利益 PER 有価証券報告書',10:'相関 投資信託 リバランス',11:'複利 投資信託 インデックス 信託報酬 日経平均 TOPIX',12:'期待値 信用取引',13:'NISA 特定口座 投資信託 元本'};
+const TERMS={1:'時価総額 増資 純利益 配当 EPS PER 決算短信',2:'EPS PER 決算',3:'成行注文 約定 出来高 信用取引 受渡日',4:'ろうそく足 移動平均線 出来高 損切り',5:'損益計算書 営業利益 固定費 変動費 営業利益率 純利益 決算短信',6:'貸借対照表 キャッシュフロー フリーキャッシュフロー 自己資本比率 減損 有価証券報告書 PER',7:'PER EPS BPS PBR ROE 自社株買い',8:'配当性向 配当利回り 減配 自社株買い 権利確定日 フリーキャッシュフロー ROE',9:'為替 営業利益 PER 有価証券報告書',10:'相関 投資信託 リバランス',11:'複利 投資信託 インデックス 信託報酬 日経平均 TOPIX',12:'期待値 信用取引',13:'NISA 特定口座 投資信託 元本',15:'決算短信 有価証券報告書 時価総額 PER PBR ROE 減損'};
 const $=i=>document.getElementById(i),W=e=>Math.max(260,Math.floor(e.clientWidth));
 // 縦の棒。a=[[名前,値,色,値の文字]]
 const col=(w,h0,a,o={})=>{const m=o.max||Math.max(...a.map(x=>x[1])),b=(w-8)/a.length;return svg(w,h0,o.al,a.map(([n,v,c,t],i)=>{const hh=(h0-62)*v/m,x=4+i*b;return rc(x+b*.12,h0-34-hh,b*.76,hh,c,'rx="4"')+tx(x+b/2,h0-41-hh,t,{a:'middle',c:'dk'})+tx(x+b/2,h0-12,n,{a:'middle'})}).join('')+`<path d="M4 ${h0-34}H${w-4}" stroke="var(--ink)" stroke-width="1.5"/>`)};
@@ -13,7 +15,7 @@ const play=(id,sl,f)=>{const e=$(id);e.innerHTML=`<div class="ctl">${sl.map(s=>`
 // 節の目次。広い画面は横に、狭い画面は上の帯に出す。最後まで読んだ節には印を付ける
 const LINK=H=>H.map((x,i)=>`<a href="#s${i+1}">${x.innerHTML.replace(/<i>(.*?)<\/i>/,'$1　')}</a>`).join('');
 const plain=(n,art,H)=>{document.querySelector('.toc').innerHTML=LINK(H);return()=>{}};
-const guide=(n,art,H,ch)=>{const name=n===14?'付録':`第${n}章`,toc=document.querySelector('.toc'),bar=document.createElement('details');let cur=0;
+const guide=(n,art,H,ch)=>{const name=NAME(n),toc=document.querySelector('.toc'),bar=document.createElement('details');let cur=0;
  toc.innerHTML=`<p class="hd">${name}の目次</p>${ch?'<div class="pg"><i></i></div><p class="sm"></p>':''}${LINK(H)}`;
  bar.className='mb';bar.innerHTML=`<summary><span></span><em></em></summary><div>${LINK(H)}</div>`;document.querySelector('.top').after(bar);bar.onclick=e=>{if(e.target.closest('a'))bar.open=false};
  const paint=()=>{const d=ch?RD.get().r[n]?.d||[]:[];
@@ -40,13 +42,13 @@ const notes=(n,art)=>{const I=Object.fromEntries(WORDS.map(w=>[w.n,w]));
 document.addEventListener('DOMContentLoaded',()=>{
  const n=+document.body.dataset.n,art=document.querySelector('article'),H=[...art.querySelectorAll('section>h2')];
  const top=document.createElement('div');top.className='top';top.innerHTML=`<a href="../index.html">動かしてわかる株式投資</a><a href="index.html">本の目次</a>${n&&n<14?`<a href="../index.html#ch-${n}">第${n}章を動かして学ぶ</a>`:''}`;document.body.prepend(top);
- H.forEach((x,i)=>{x.parentNode.id='s'+(i+1);if(n)x.insertAdjacentHTML('afterbegin',`<i>${n===14?'付-':n+'-'}${i+1}</i>`)});
+ H.forEach((x,i)=>{x.parentNode.id='s'+(i+1);if(n)x.insertAdjacentHTML('afterbegin',`<i>${MARK(n)}-${i+1}</i>`)});
  const ch=n>=1&&n<=13,nav=(n?guide:plain)(n,art,H,ch);
- if(ch){meta(n,art);notes(n,art)}
+ if(TERMS[n]){meta(n,art);notes(n,art)}
  const paint=()=>{nav();const c=$('cont');if(c)c.innerHTML=RD.strip();document.querySelectorAll('.toclist li').forEach((l,i)=>l.classList.toggle('rd',RD.done(i+1)))};
  if(!n)document.querySelector('.door').insertAdjacentHTML('beforebegin','<div id="cont"></div>');
  paint();addEventListener('pageshow',e=>e.persisted&&paint());
  document.querySelectorAll('.stack td').forEach(d=>d.dataset.l=d.closest('table').rows[0].cells[d.cellIndex].textContent||'項目');
- if(n){const nm=i=>i===14?'付録':'第'+i+'章',ti=i=>i===14?'計算式と確認表':BOOK[i-1][0],hr=i=>i===14?'appendix.html':RD.href(i),p=document.createElement('nav');p.className='pager';p.setAttribute('aria-label','前後の章');p.innerHTML=[n>1?[n-1,'前']:0,n<14?[n+1,'次']:0].filter(Boolean).map(([i,k])=>`<a href="${hr(i)}"><small>${k}：${nm(i)}</small>${ti(i)}</a>`).join('');document.querySelector('.bk').after(p)}
+ if(n){const k=ORDER.indexOf(n),p=document.createElement('nav');p.className='pager';p.setAttribute('aria-label','前後の章');p.innerHTML=[[ORDER[k-1],'前'],[ORDER[k+1],'次']].filter(x=>x[0]).map(([i,t])=>`<a href="${FILE(i)}"><small>${t}：${NAME(i)}</small>${TITLE(i)}</a>`).join('');document.querySelector('.bk').after(p)}
  const f=document.createElement('footer');f.innerHTML='<p>学ぶための教材です。特定の株をすすめるものではありません。例に出す会社は、断りが無い限り架空です。</p>';document.body.append(f);
  const all=()=>DRAW.forEach(([id,f])=>id?$(id).innerHTML=f(W($(id))):f());all();let lw=art.clientWidth;const ro=new ResizeObserver(()=>{if(art.clientWidth!==lw){lw=art.clientWidth;all()}});ro.observe(art);document.fonts?.ready.then(all)});

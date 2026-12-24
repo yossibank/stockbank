@@ -44,3 +44,5 @@ article button.w{line-height:1.4}aside.tm>b:first-child{color:var(--a);font-size
 aside.m svg{margin-top:8px}aside.m svg text{font-size:12.5px;font-weight:700;fill:var(--ink)}
 @media(max-width:1180px){article aside.tm:not(.op){display:none}article aside.tm.op{padding:12px 14px}}
 @media(min-width:1181px){article button.w{cursor:default}}
+/* 本では3つずつ並べ、行の頭の矢印を消す */
+@media(min-width:861px){article .fl{grid-template-columns:repeat(3,minmax(0,1fr))}article .fl li:nth-child(3n+1)::before{display:none}}
