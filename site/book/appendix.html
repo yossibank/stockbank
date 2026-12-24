@@ -70,7 +70,7 @@
 </section>
 </article></div>
 </main>
-<script src="../js/parts.js"></script><script src="book.js"></script>
+<script src="../js/words.js"></script><script src="../js/parts.js"></script><script src="../js/progress.js"></script><script src="book.js"></script>
 <script>
 (()=>{const F=[['p','株価（円）',1500],['s','株数（億株）',1],['u','売上高（億円）',2000],['o','営業利益（億円）',150],['n','純利益（億円）',100],['t','総資産（億円）',2000],['e','純資産（億円）',1000],['c','現金（億円）',300],['l','借金（億円）',650],['f','営業CF（億円）',180],['d','1株の配当（円）',30]],b=$('calc');
 b.innerHTML=`<div class="inp">${F.map(([k,n,v])=>`<label for="k-${k}">${n}<input id="k-${k}" type="number" step="any" inputmode="decimal" value="${v}"></label>`).join('')}</div><div id="calc-d" aria-live="polite"></div>`;

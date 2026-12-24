@@ -111,7 +111,7 @@
 </section>
 </article></div>
 </main>
-<script src="../js/parts.js"></script><script src="book.js"></script>
+<script src="../js/words.js"></script><script src="../js/parts.js"></script><script src="../js/progress.js"></script><script src="book.js"></script>
 <script>
 play('keep',[['r','会社が残したお金で稼ぐ率',0,20,1,12,v=>v+'%']],v=>{const a=1e4*(1+v.r/100)**10,b=1e4*1.08**10;return bars([['会社に残した',a,yen(a)+'円',a>=b?'up':'dn'],['返してもらい、自分で8%',b,yen(b)+'円','mu']],6.2e4)+`<p style="margin:12px 0 0">${v.r>8?'<b>残した方が得</b>です。配当が少ないことを、責める理由はありません。':v.r<8?'<b>返してもらった方が得</b>です。':'ちょうど同じです。'}</p>`});
 play('safe',[['d','1株の配当',10,120,5,30,v=>v+'円'],['g','利益の減り方',0,80,5,40,v=>v+'%']],v=>{const e=100-v.g;return bars([['減った後の利益',e,e+'円','ca'],['配当',v.d,v.d+'円',v.d<=e?'cb':'dn']],120)+`<p style="margin:12px 0 0">利益の${(v.d/e*100).toFixed(0)}%を配る計算です。${v.d>e?'<b>利益だけでは払えません。</b>貯金か借金で補うか、減配になります。':v.d/e>.7?'払えますが、余裕は小さくなっています。':'まだ余裕があります。'}</p>`});

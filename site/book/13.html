@@ -106,7 +106,7 @@
 </section>
 </article></div>
 </main>
-<script src="../js/parts.js"></script><script src="book.js"></script>
+<script src="../js/words.js"></script><script src="../js/parts.js"></script><script src="../js/progress.js"></script><script src="book.js"></script>
 <script>
 play('nisa',[['a','入れたお金',10,1800,10,240,v=>yen(v)+'万円'],['r','年の見返り',-3,12,.5,5,v=>v+'%'],['y','持つ年数',1,30,1,20,v=>v+'年']],v=>{const f=v.a*(1+v.r/100)**v.y,g=f-v.a,t=Math.max(0,g*.20315);return bars([['NISA',f,yen(f)+'万円','up'],['特定口座',f-t,yen(f-t)+'万円','mu']],f)+`<p style="margin:12px 0 0">${g>0?`差は<b>${yen(t)}万円</b>です。`:'損が出ているので、差はありません。特定口座なら、この損を他の利益と相殺できます。'}</p>`});
 </script>

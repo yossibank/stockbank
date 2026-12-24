@@ -1,4 +1,4 @@
-:root{color-scheme:light;--bg:#fff;--ink:#2a2f66;--mu:#5c6288;--ln:#dcdff0;--field:#fff0b8;--fi:#2a2f66;--soft:#f6f6fd;--up:#cf1f3f;--dn:#1c60d2;--a:#5560d8;--b:#e8871e;--c:#0f97b0;--s1:#ffd34d;--s1l:#fff3c9;--s2:#ffb097;--s2l:#ffeae2;--s3:#c8bbff;--s3l:#f0ecff;--num:"Space Grotesk","Zen Kaku Gothic New",sans-serif}
+:root{color-scheme:light;--bg:#fff;--ink:#2a2f66;--mu:#5c6288;--ln:#dcdff0;--field:#fff0b8;--fi:#2a2f66;--soft:#f6f6fd;--up:#cf1f3f;--dn:#1c60d2;--a:#5560d8;--b:#e8871e;--c:#0f97b0;--s1:#ffd34d;--s1l:#fff3c9;--s2:#ffb097;--s2l:#ffeae2;--s3:#c8bbff;--s3l:#f0ecff;--s23:#e3a9c9;--num:"Space Grotesk","Zen Kaku Gothic New",sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip;line-break:strict}
@@ -115,3 +115,8 @@ table{background:var(--bg)}th{background:var(--kl,var(--soft));color:var(--ink);
 @media(max-width:600px){.fl li+li::before{left:calc(50% - 7px);top:-17px;border:7px solid transparent;border-top:9px solid var(--mu)}.work li{grid-template-columns:minmax(0,1fr) auto}.work li i{grid-row:2;grid-column:1/3}.sc{grid-auto-flow:row;grid-auto-columns:auto}.sc>div{min-height:0;border-radius:8px!important}.cards>div{padding:12px}}
 .bars b.ca{background:var(--a)}.bars b.cb{background:var(--b)}.bars b.cc{background:var(--c)}
 .bs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:760px;min-height:320px;margin:14px 0}.bs>div{display:flex;flex-direction:column;gap:4px}.bs>div>div{border-radius:10px;padding:10px 14px}.bs b{display:block;line-height:1.5}.bs span{font-size:14px}
+/* 本の続きから読む帯 */
+.nw{white-space:nowrap}.cont{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 28px;align-items:center;padding:14px max(5vw,16px);background:var(--s3l)}.cont a{font-weight:900;font-size:17px}.cont p{margin:0;max-width:none}.c13{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px}.c13 span{display:flex;gap:4px}.c13 em{font-style:normal;font-weight:700}.c13 i{width:20px;height:20px;border-radius:5px;background:#fff;border:1.5px solid var(--a);font:700 11px/17px var(--num);text-align:center}.c13 i.y{background:var(--a);color:#fff}.c13 i.h{background:linear-gradient(90deg,var(--s3) 40%,#fff 40%)}
+@media(max-width:1000px){.cont{grid-template-columns:minmax(0,1fr)}}
+/* 四角の広さで見る株価 */
+.area{margin-top:28px}.area h2{font-size:21px;margin:0 0 4px}.area p{font-size:15px;margin:0 0 10px}.area svg text{fill:var(--ink)}.area svg .n{font-weight:700;font-size:16px}.area .leg{margin-top:10px;font-size:15px}.area .leg i{height:14px;border-radius:3px}.area .leg i.x{background:#fff;border:1.5px dashed var(--dn)}

@@ -108,7 +108,7 @@
 </section>
 </article></div>
 </main>
-<script src="../js/parts.js"></script><script src="book.js"></script>
+<script src="../js/words.js"></script><script src="../js/parts.js"></script><script src="../js/progress.js"></script><script src="book.js"></script>
 <script>
 play('ev',[['p','当たる割合',10,90,5,40,v=>v+'%'],['r','儲けの幅（損の何倍か）',.2,5,.1,2,v=>v.toFixed(1)+'倍']],v=>{const e=v.p/100*v.r-(1-v.p/100),z=((1+v.r/100)**v.p*.99**(100-v.p)-1)*100,n=(100-v.p)/v.p;return nums([['1回の期待値',sg(e,2)+'R',cl(e)],['100回の後',sg(z)+'%',cl(z)]])+`<p style="margin:0">この割合で損も得も無いのは、儲けの幅が<b>${n.toFixed(2)}倍</b>の時です。${e>0?'今の組み合わせなら、続けるほど増えます。':'今の組み合わせでは、続けるほど減ります。'}</p>`});
 play('risk',[['a','1回に失う割合',.5,30,.5,2,v=>v+'%'],['s','当たり外れの順番',1,40,1,5,v=>v+'番']],(v,w)=>{let x=v.s*9301+49297;const q=()=>(x=(x*9301+49297)%233280)/233280;for(let i=0;i<9;i++)q();const p=[100];let a=100,l=0,L=0,hi=100,dd=0;for(let i=0;i<100;i++){const k=q()<.4;l=k?0:l+1;L=Math.max(L,l);a*=1+(k?2:-1)*v.a/100;hi=Math.max(hi,a);dd=Math.max(dd,1-a/hi);p.push(a)}return lines(w,250,[{p,c:C1,n:'資産',w:3},{p:p.map(()=>100),c:C3,n:'始めの額'}],{lo:0,f:yen,x:[[0,'始め'],[50,'50回'],[100,'100回']],al:'資産の動き'})+`<p style="margin:12px 0 0">最後は<b>${yen(a)}</b>、一番長い連敗は${L}回、途中の一番大きな下落は<b>−${(dd*100).toFixed(0)}%</b>です。</p>`});

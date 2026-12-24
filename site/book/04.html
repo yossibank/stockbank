@@ -115,7 +115,7 @@
 </section>
 </article></div>
 </main>
-<script src="../js/parts.js"></script><script src="book.js"></script>
+<script src="../js/words.js"></script><script src="../js/parts.js"></script><script src="../js/progress.js"></script><script src="book.js"></script>
 <script>
 play('fake',[['s','偽物の番号',1,60,1,7,v=>v+'番'],['v','1日の荒さ',.5,4,.5,1.5,v=>v+'%']],(v,w)=>{const k=walk(v.s,120,v.v/100),m=ma(k,25),lo=Math.min(...k.map(x=>x.l)),hi=Math.max(...k.map(x=>x.h)),h=300,Y=p=>12+(h-24)*(1-(p-lo)/(hi-lo)),b=(w-54)/120;
  const g=[0,.5,1].map(t=>lo+(hi-lo)*t).map(p=>`<path class="gr" d="M48,${Y(p)}H${w}"/>`+tx(44,Y(p)+4,yen(p),{a:'end'})).join('');

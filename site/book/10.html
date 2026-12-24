@@ -122,7 +122,7 @@
 </section>
 </article></div>
 </main>
-<script src="../js/parts.js"></script><script src="book.js"></script>
+<script src="../js/words.js"></script><script src="../js/parts.js"></script><script src="../js/progress.js"></script><script src="book.js"></script>
 <script>
 play('mix',[['w','株の割合',0,100,5,50,v=>v+'%'],['c','株と債券の相関',-1,1,.05,-.25,v=>sg(v,2)]],(v,w)=>{const f=x=>Math.sqrt((x*19.19)**2+((1-x)*2.6)**2+2*x*(1-x)*19.19*2.6*v.c),p=Array.from({length:21},(_,i)=>f(i/20)),q=p.map((_,i)=>i/20*19.19+(1-i/20)*2.6),k=v.w/5;return lines(w,250,[{p:q,c:C2,n:'揺れの平均'},{p,c:C1,n:'混ぜた後の揺れ',w:3}],{lo:0,hi:22,f:x=>x+'%',x:[[0,'債券だけ'],[20,'株だけ']],al:'株の割合と全体の揺れ',ex:(X,Y)=>`<circle cx="${X(k)}" cy="${Y(p[k])}" r="6" fill="${C1}"/>`})+`<p style="margin:12px 0 0">全体の揺れは<b>${f(v.w/100).toFixed(1)}%</b>。平均より${(q[k]-p[k]).toFixed(1)}ポイント小さくなっています。</p>`});
 play('n',[['r','会社同士の相関',0,1,.05,.3,v=>v.toFixed(2)],['k','社数',1,50,1,10,v=>v+'社']],(v,w)=>{const f=n=>30*Math.sqrt(1/n+(1-1/n)*v.r),p=Array.from({length:50},(_,i)=>f(i+1)),l=30*Math.sqrt(v.r);return lines(w,250,[{p,c:C1,n:'全体の揺れ',w:3},{p:p.map(()=>l),c:C2,n:'消せない揺れ'}],{lo:0,hi:32,f:x=>x+'%',x:[[0,'1社'],[24,'25社'],[49,'50社']],al:'社数と全体の揺れ',ex:(X,Y)=>`<circle cx="${X(v.k-1)}" cy="${Y(p[v.k-1])}" r="6" fill="${C1}"/>`})+`<p style="margin:12px 0 0">${v.k}社の揺れは<b>${f(v.k).toFixed(1)}%</b>。どれだけ増やしても、${l.toFixed(1)}%は残ります。</p>`});

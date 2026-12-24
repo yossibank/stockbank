@@ -123,7 +123,7 @@
 </section>
 </article></div>
 </main>
-<script src="../js/parts.js"></script><script src="book.js"></script>
+<script src="../js/words.js"></script><script src="../js/parts.js"></script><script src="../js/progress.js"></script><script src="book.js"></script>
 <script>
 play('own',[['p','株価',300,5000,50,1500,v=>yen(v)+'円'],['e','会社の純利益',10,300,5,100,v=>v+'億円'],['h','配当に回す割合',0,100,5,30,v=>v+'%']],v=>nums([['100株の値段',yen(v.p*100)+'円'],['あなたの分の利益',yen(v.e*100)+'円'],['受け取る配当',yen(v.e*v.h)+'円']])+`<p style="margin:12px 0 0">会社全体の値段は${yen(v.p)}億円。払った額に対する利益の割合は、1年に<b>${(v.e/v.p*100).toFixed(1)}%</b>です。</p>`);
 play('dilute',[['n','新しく出す株',500,5000,500,2000,v=>yen(v)+'万株'],['r','集めたお金の稼ぐ率',0,20,1,5,v=>v+'%']],v=>{const m=v.n*1350/1e4,e=(100+m*v.r/100)/(1+v.n/1e4);return bars([['増資の前',100,'100円','mu'],['増資の後',e,e.toFixed(1)+'円',e>=100?'up':'dn']],140)+`<p style="margin:12px 0 0">集まるお金は${yen(m)}億円。1株の利益を100円に保つには、<b>年${(1/13.5*100).toFixed(1)}%</b>の稼ぐ率が要ります。${e>=100?'今の設定では、株主の取り分は増えています。':'今の設定では、株主の取り分は薄まっています。'}</p>`});
