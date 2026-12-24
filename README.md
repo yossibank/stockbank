@@ -48,7 +48,7 @@ flowchart LR
 | 直したいもの | 場所 |
 | --- | --- |
 | 章の文・図・計算機 | `site/js/ch/` |
-| 本の文・図 | `site/book/01.html`〜`13.html`、`practice-01.html`、`appendix.html` |
+| 本の文・図 | `site/book/01.html`〜`13.html`、`practice-01.html`・`practice-02.html`、`appendix.html` |
 | 本の目次・番号・紙面・余白の用語 | `site/book/book.js`、`site/book/book.css` |
 | 本の章の名前と、読んだ所の記録 | `site/js/progress.js` |
 | 図の部品 | `site/js/parts.js` |
