@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="ja"><meta charset="utf-8"><title>画面の確認</title><body><iframe id=f style="width:1200px;height:900px"></iframe><pre id=o></pre><script>
+const f=document.getElementById('f'),out=[];const ok=(n,c,x='')=>out.push((c?'OK ':'NG ')+n+' '+x);const w=ms=>new Promise(r=>setTimeout(r,ms));
+const go=async h=>{f.contentWindow.location.hash=h;await w(120)};
+f.onload=async()=>{f.onload=null;const W=f.contentWindow,D=W.document,$=i=>D.getElementById(i);W.addEventListener('error',e=>out.push('ERR '+e.message+' '+e.lineno));
+try{
+const pages=['home','learn',...Array.from({length:13},(_,i)=>'ch-'+(i+1)),'cases','trade','my','guide','words','helper'];
+const part=new URLSearchParams(location.search).get('part');for(const wd of part==='ops'?[]:[+part]){f.style.width=wd+'px';for(const p of pages){await go(p);await w(150);const e=D.documentElement,b=e.scrollWidth-e.clientWidth;const t=$('app').textContent;if(b>0||/NaN|undefined|\[\[|\*\*/.test(t))ok('page '+wd+' '+p,false,b+' '+(t.match(/.{20}(NaN|undefined|\[\[|\*\*).{20}/)||[''])[0])}}if(part!=='ops'){ok('全画面 '+part,out.length===0);throw 0}
+
+f.style.width='1200px';await go('home');D.querySelector('#ev [data-i="-1"]').click();ok('地図の初期株価',$('mp').textContent==='15,000円',$('mp').textContent);D.querySelectorAll('#ev button').forEach((b,i)=>{b.click();out.push('  '+b.textContent+' '+$('mp').textContent+' '+[...D.querySelectorAll('#mc em')].map(x=>x.textContent).join(' '))});
+await go('ch-2');D.querySelectorAll('#pq button')[2].click();ok('予想',/予想どおり/.test($('pa').textContent));for(const[q,j]of[[0,1],[1,2],[2,1]])D.querySelector(`[data-q="${q}"][data-j="${j}"]`).click();ok('章の正解',W.__S().done[2]===1);
+D.querySelector('.w').click();ok('用語の窓',$('dlg').open,$('dt').textContent);$('dlg').close();
+await go('ch-12');const o12=$('ko').textContent;$('k-c').value='３００';$('k-c').oninput();ok('計算機（全角）',$('ko').textContent!==o12&&/200株/.test($('ko').textContent),$('ko').textContent.slice(0,30));$('k-c').value='<b>x';$('k-c').oninput();ok('計算機（文字）',/数字を入れて/.test($('ko').textContent));await go('ch-1');await go('ch-12');ok('計算機の記憶',$('k-c').value==='<b>x'&&!D.querySelector('#ko i b.x'));
+await go('cases');for(let i=0;i<12;i++){D.querySelector(`#co [data-j="${W.eval('CASES['+i+'].a')}"]`).click();if(i<11)$('cx').click()}ok('判断12',/選んだ数 12/.test($('app').textContent));
+await go('trade');const S=W.__S(),set=(i,v)=>{$(i).value=v;$(i).dispatchEvent(new W.Event('input'))};
+$('ot').value='market';$('ot').onchange({target:$('ot')});set('oq',300);set('ox','');$('og').click();ok('注文',S.g.orders.length===1,$('om').textContent);$('n1').click();ok('約定',S.g.hold[0]===300&&Math.round(S.g.cash+S.g.cost[0]*300)===1e6);
+set('oq',9000);$('og').click();ok('現金不足',/足りません/.test($('om').textContent));set('oq',150);$('og').click();ok('単元',/100株/.test($('om').textContent));
+S.g.stops[0]=99999;$('n1').click();ok('損切りが成立',S.g.hold[0]===0&&S.g.done.length===1,S.g.log[0].t);
+S.g.cash+=0;S.g.hold[0]=100;S.g.cost[0]=1000;while(S.g.day<59)$('n1').click();const cash=S.g.cash;S.g.stops[0]=0;while(S.g.day<61)$('n1').click();ok('配当',S.g.cash-cash===1800,S.g.cash-cash);
+while(S.g.day<120)$('n5').click();ok('終了',$('n1').disabled&&S.g.eq.length===121);
+await go('my');out.push('  '+$('o1').textContent.slice(0,120));out.push('  '+$('o2').textContent);out.push('  '+$('o3').textContent);$('sa').click();ok('銘柄を足す',S.st.length===2&&!/NaN/.test($('app').textContent));set('m-name','<b>x</b>');ok('文字の安全',!$('sl').querySelector('b')&&!$('cmp').querySelector('td b'));set('m-price','１０００');set('m-eps','-20');ok('赤字',/赤字/.test($('o1').textContent)&&!/NaN/.test($('app').textContent));$('sx').click();$('sx').click();ok('消す',S.st.length===1);
+await go('words');set('wq','はいとう');ok('検索',D.querySelectorAll('#wl button').length>=3,D.querySelectorAll('#wl button').length);
+await go('ep-3');ok('古いリンク',/13章で/.test($('app').textContent));
+}catch(e){if(e)out.push('EXC '+e.stack)}document.getElementById('o').textContent=out.join('\n');document.title='done'};
+f.src='../site/index.html';</script>
