@@ -23,7 +23,7 @@
 | [売買の練習](https://yossibank.github.io/stockbank/#trade) | 仮想の 100 万円で 120 日間、損切りと理由を決めて売買する |
 | [自分の銘柄](https://yossibank.github.io/stockbank/#my) | 割高さ・3 つの筋書き・買う株数を計算し、投資メモにする |
 | [決算と手順](https://yossibank.github.io/stockbank/#guide) | 決算短信の見本を読み、最初の 1 株までの手順を確かめる |
-| [本で読む](https://yossibank.github.io/stockbank/book/) | 13 章と付録を、手計算・実例・演習・出典付きの文章で深める。読んだ節に印が付き、続きから開ける |
+| [本で読む](https://yossibank.github.io/stockbank/book/) | 13 章・実践編・付録を、手計算・実例・演習・出典付きの文章で深める。読んだ節に印が付き、続きから開ける |
 | [用語](https://yossibank.github.io/stockbank/#words) | 105 語を検索し、計算の図で確かめる |
 | [AI 助手](https://yossibank.github.io/stockbank/#helper) | 開示と優待の整理を AI に頼む文を作る |
 
@@ -48,7 +48,7 @@ flowchart LR
 | 直したいもの | 場所 |
 | --- | --- |
 | 章の文・図・計算機 | `site/js/ch/` |
-| 本の文・図 | `site/book/01.html`〜`13.html`、`appendix.html` |
+| 本の文・図 | `site/book/01.html`〜`13.html`、`practice-01.html`、`appendix.html` |
 | 本の目次・番号・紙面・余白の用語 | `site/book/book.js`、`site/book/book.css` |
 | 本の章の名前と、読んだ所の記録 | `site/js/progress.js` |
 | 図の部品 | `site/js/parts.js` |

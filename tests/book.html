@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ja"><meta charset="utf-8"><title>本の画面の確認</title><body><pre id=o></pre><script>
 // 本のページを開き、はみ出し・壊れた数字・図表の番号・出典・リンク・つまみの端の値を確かめる
 const out=[],ng=(n,x)=>out.push('NG '+n+' '+x),w=ms=>new Promise(r=>setTimeout(r,ms)),part=new URLSearchParams(location.search).get('part').slice(4),wd=+part;
-const P=['index',...Array.from({length:13},(_,i)=>String(i+1).padStart(2,'0')),'appendix'];
+const P=['index',...Array.from({length:13},(_,i)=>String(i+1).padStart(2,'0')),'practice-01','appendix'];
 const one=async p=>{const f=document.createElement('iframe');f.style.cssText=`width:${wd}px;height:900px`;f.src=`../site/book/${p}.html`;
  const ld=new Promise(r=>f.onload=r);document.body.append(f);await ld;await w(300);
  const D=f.contentDocument,V=f.contentWindow;const A=D.querySelector('article'),bad=()=>{const t=A.textContent.match(/.{0,20}(NaN|undefined|Infinity|\*\*|\]\(|e\+\d).{0,20}/);if(t)return t[0];const o=[...A.querySelectorAll('output,svg text,td,b')].find(x=>/\d\.\d{6}/.test(x.textContent));return o&&o.textContent};
@@ -9,10 +9,10 @@ const one=async p=>{const f=document.createElement('iframe');f.style.cssText=`wi
  if(!D.querySelector('.top')||!D.querySelector('footer'))ng(p,'部品が動いていない');
  if(bad())ng(p,bad());const o0=over();if(o0)ng(p,'はみ出し '+o0);
  for(const r of A.querySelectorAll('input[type=range]')){const s=r.value;for(const v of[r.min,r.max]){r.value=v;r.oninput();if(bad())ng(p,`${r.id}=${v} ${bad()}`);if(!o0&&over())ng(p,`${r.id}=${v} はみ出し ${over()}`)}for(let k=1;k<25;k++){r.value=+r.min+(r.max-r.min)*k/25;r.oninput();if(bad())ng(p,`${r.id}=${r.value} ${bad()}`)}r.value=s;r.oninput()}
- if(+p){const T=V.eval(`TERMS[${+p}]`).split(' '),B=[...A.querySelectorAll('button.w')];if(B.length!==T.length)ng(p,'余白の用語 '+T.filter(t=>!B.some(b=>b.textContent===t)));B.forEach(b=>b.click());const o=over();if(o)ng(p,'用語を開くと、はみ出し '+o);if(A.querySelectorAll('aside.tm.op').length!==T.length||[...A.querySelectorAll('aside.tm')].some(e=>!e.offsetHeight))ng(p,'用語が開かない')}
- if(p!=='index'){const N=[...A.querySelectorAll('figure>.t>span')].map(x=>x.textContent),pre=p==='appendix'?'付':String(+p);
+ const no=V.eval('document.body.dataset.n');if(V.eval(`TERMS[${no}]`)){const T=V.eval(`TERMS[${no}]`).split(' '),B=[...A.querySelectorAll('button.w')];if(B.length!==T.length)ng(p,'余白の用語 '+T.filter(t=>!B.some(b=>b.textContent===t)));B.forEach(b=>b.click());const o=over();if(o)ng(p,'用語を開くと、はみ出し '+o);if(A.querySelectorAll('aside.tm.op').length!==T.length||[...A.querySelectorAll('aside.tm')].some(e=>!e.offsetHeight))ng(p,'用語が開かない')}
+ if(p!=='index'){const N=[...A.querySelectorAll('figure>.t>span')].map(x=>x.textContent),pre=p==='appendix'?'付':p==='practice-01'?'実1':String(+p);
   for(const k of'図表')N.filter(x=>x[0]===k).forEach((x,i)=>{if(x!==`${k}${pre}-${i+1}`)ng(p,'番号 '+x)});
-  for(const e of A.querySelectorAll('p:not(.t),li,figcaption,td'))for(const m of e.textContent.matchAll(/[図表](?:\d+|付)-\d+/g))if(m[0].slice(1).startsWith(pre+'-')&&!N.includes(m[0]))ng(p,'無い図表 '+m[0]);
+  for(const e of A.querySelectorAll('p:not(.t),li,figcaption,td'))for(const m of e.textContent.matchAll(/[図表](?:\d+|付|実\d+)-\d+/g))if(m[0].slice(1).startsWith(pre+'-')&&!N.includes(m[0]))ng(p,'無い図表 '+m[0]);
   const R=[...A.querySelectorAll('.ref li')].map(x=>x.id),U=new Set([...A.querySelectorAll('sup a')].map(a=>a.hash.slice(1)));
   for(const u of U)if(!R.includes(u))ng(p,'無い出典 '+u);for(const r of R)if(!U.has(r))ng(p,'使っていない出典 '+r);
   if(p!=='appendix'&&A.querySelectorAll('.ex li').length<5)ng(p,'演習の数')}
