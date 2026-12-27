@@ -49,3 +49,5 @@ aside.m svg{margin-top:8px}aside.m svg text{font-size:12.5px;font-weight:700;fil
 /* 本の中の検索 */
 .find{scroll-margin-top:130px}.find label{font:700 15px/1.6 "Zen Kaku Gothic New",sans-serif}.find input{display:block;width:100%;box-sizing:border-box;min-height:52px;padding:10px 14px;margin-top:6px;font:700 18px/1.4 "Zen Kaku Gothic New",sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:10px}
 article .fn{font:700 15px/1.7 "Zen Kaku Gothic New",sans-serif;margin:14px 0}.fl2 ol{list-style:none;margin:0;padding:0}.fl2 li{border-top:1px solid var(--ln)}.fl2 a{display:block;padding:14px 0;text-decoration:none;font-family:"Zen Kaku Gothic New",sans-serif;overflow-wrap:anywhere}.fl2 a:hover b{text-decoration:underline}.fl2 small{display:block;font-size:13.5px;line-height:1.6;color:var(--mu)}.fl2 b{display:block;font:900 18px/1.6 var(--mi)}.fl2 b i{font:700 15px var(--num);color:var(--a);margin-right:10px}.fl2 span{display:block;font-size:14.5px;line-height:1.75}.fl2 mark{background:var(--s1);color:inherit}
+/* 章の扉の図 */
+.dfig{grid-column:1/-1;border-top:2px solid var(--ink);padding-top:24px}.dfig svg text.lg{font-size:20px}
