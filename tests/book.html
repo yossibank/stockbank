@@ -19,6 +19,19 @@ const one=async p=>{const f=document.createElement('iframe');f.style.cssText=`wi
   if(p!=='appendix'&&A.querySelectorAll('.ex li').length<5)ng(p,'演習の数')}
  for(const a of D.querySelectorAll('a[href]')){const u=new URL(a.href);if(u.origin===location.origin&&u.pathname!==V.location.pathname)LN.add(u.pathname);else if(u.origin===location.origin&&u.hash&&!D.getElementById(u.hash.slice(1)))ng(p,'リンク '+u.hash)}
  f.remove()};
+// 本の中の検索。結果の節に、本当にその言葉があるかまで確かめる
+const find=async()=>{const ck=(n,c,x='')=>{if(!c)ng('検索 '+n,x)},f=document.createElement('iframe');f.style.cssText=`width:${wd}px;height:900px`;document.body.append(f);
+ const go=async u=>{await new Promise(r=>{f.onload=r;f.src='../site/book/'+u});await w(400);return f.contentDocument};let D=await go('index.html');
+ const ask=async q=>{const e=D.getElementById('fq');e.value=q;e.oninput();for(let i=0;i<60;i++){await w(200);if(!q.trim()||/見つ|読み込めません/.test(D.getElementById('fn').textContent))break}return[...D.querySelectorAll('#fl li')]},num=()=>+D.getElementById('fn').textContent.match(/^\d+/)?.[0];
+ let r=await ask('ロックアップ');ck('1つの言葉',r.length>0,D.getElementById('fn').textContent);ck('印',r.every(x=>/ロックアップ/.test(x.querySelector('mark')?.textContent)));
+ const o=D.documentElement;ck('はみ出し',o.scrollWidth<=o.clientWidth,o.scrollWidth);
+ const h=r[0].querySelector('a').getAttribute('href');ck('戻る時の言葉',V(f).location.search.includes('q='));
+ await ask('金利');const a=num();r=await ask('金利 物価');const b=num();ck('2つの言葉',b>0&&b<a,a+' '+b);r=await ask('金利　物価');ck('全角の空白',num()===b);
+ r=await ask('ＰＢＲ');const c=num();await ask('pbr');ck('全角と小文字',c>0&&num()===c,c+' '+num());
+ r=await ask('演習');ck('題が先',r[0].querySelector('b mark'));r=await ask('株');ck('20件まで',r.length===20&&!!D.getElementById('fm'),r.length);const all=num();D.getElementById('fm').click();await w(400);ck('残りも出す',D.querySelectorAll('#fl li').length===all);
+ r=await ask('ぬぬぬぬ');ck('見つからない',!r.length&&D.querySelector('#fn a'));r=await ask('<b>(');ck('記号',!r.length&&!D.querySelector('#fn b'));r=await ask(' ');ck('空',!r.length&&!D.getElementById('fn').textContent&&!V(f).location.search);
+ D=await go('index.html?q='+encodeURIComponent('減損'));for(let i=0;i<60&&!D.querySelector('#fl li');i++)await w(200);ck('言葉つきで開く',D.querySelector('#fl li'));
+ D=await go(h);const s=D.getElementById(h.split('#')[1]);ck('飛び先',s&&/ロックアップ/.test(s.textContent),h);f.remove()},V=f=>f.contentWindow;
 const LN=new Set();
 // 読んだ節の記録、目次の印、「続きから読む」を、実際に送って確かめる
 const reads=async()=>{const ck=(n,c,x='')=>{if(!c)ng(n,x)},f=document.createElement('iframe');f.style.cssText='position:fixed;inset:0;width:390px;height:600px;border:0';document.body.append(f);
@@ -31,5 +44,5 @@ const reads=async()=>{const ck=(n,c,x='')=>{if(!c)ng(n,x)},f=document.createElem
  localStorage.setItem('kabu-book',JSON.stringify({r:{1:{d:Array.from({length:t-1},(_,i)=>i+1),t}},at:[1,t-1]}));D=await go('book/01.html');await bot(D,t);ck('読了',D.getElementById('state').textContent==='読了',JSON.stringify(rec()));
  D=await go('book/index.html');ck('次の章へ',/第2章/.test(D.querySelector('.cont')?.textContent)&&/1 \/ 13章を読了/.test(D.querySelector('.cont').textContent),D.querySelector('.cont')?.textContent);ck('目次の読了',D.querySelectorAll('.toclist .rd').length===1);
  localStorage.setItem('kabu-book','{"r":{"1":5,"99":{"d":[1],"t":1}},"at":"x"}');D=await go('index.html');ck('壊れた記録',!D.querySelector('.cont')&&!!D.getElementById('mp'));if(!out.length)out.push('OK 読んだ所の記録')};
-(async()=>{try{if(part==='read')await reads();else{for(let i=0;i<P.length;i+=5)await Promise.all(P.slice(i,i+5).map(one));for(const l of LN)if(!(await fetch(l)).ok)ng('リンク',l);if(!out.length)out.push('OK 本 '+P.length+' ページ '+wd)}}catch(e){out.push('EXC '+e.stack)}document.getElementById('o').textContent=out.join('\n')})();
+(async()=>{try{if(part==='read')await reads();else{for(let i=0;i<P.length;i+=5)await Promise.all(P.slice(i,i+5).map(one));await find();for(const l of LN)if(!(await fetch(l)).ok)ng('リンク',l);if(!out.length)out.push('OK 本 '+P.length+' ページ '+wd)}}catch(e){out.push('EXC '+e.stack)}document.getElementById('o').textContent=out.join('\n')})();
 </script>

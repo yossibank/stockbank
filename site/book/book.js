@@ -42,7 +42,7 @@ const notes=(n,art)=>{const I=Object.fromEntries(WORDS.map(w=>[w.n,w]));
    b.onclick=()=>{const on=e.classList.toggle('op');b.setAttribute('aria-expanded',on);if(on&&getComputedStyle(e).float==='none')blk.after(e)};break}}};
 document.addEventListener('DOMContentLoaded',()=>{
  const n=+document.body.dataset.n,art=document.querySelector('article'),H=[...art.querySelectorAll('section>h2')];
- const top=document.createElement('div');top.className='top';top.innerHTML=`<a href="../index.html">動かしてわかる株式投資</a><a href="index.html">本の目次</a>${n&&n<14?`<a href="../index.html#ch-${n}">第${n}章を動かして学ぶ</a>`:''}`;document.body.prepend(top);
+ const top=document.createElement('div');top.className='top';top.innerHTML=`<a href="../index.html">動かしてわかる株式投資</a><a href="index.html">本の目次</a><a href="index.html#find">本の中を探す</a>${n&&n<14?`<a href="../index.html#ch-${n}">第${n}章を動かして学ぶ</a>`:''}`;document.body.prepend(top);
  H.forEach((x,i)=>{x.parentNode.id='s'+(i+1);if(n)x.insertAdjacentHTML('afterbegin',`<i>${MARK(n)}-${i+1}</i>`)});
  const ch=n>=1&&n<=13,nav=(n?guide:plain)(n,art,H,ch);
  if(TERMS[n]){meta(n,art);notes(n,art)}
