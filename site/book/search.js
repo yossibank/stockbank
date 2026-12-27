@@ -5,8 +5,8 @@ const FD=(()=>{
  const fold=s=>[...s].map(c=>{const x=c.normalize('NFKC').toLowerCase();return x.length===c.length?x:c}).join('');
  // 1つの章を節に分ける。出典と、演習の解答は探さない
  const cut=(n,h)=>{const D=new DOMParser().parseFromString(h,'text/html');D.querySelectorAll('.ref,sup,.ex details,script').forEach(e=>e.remove());
-  D.querySelectorAll('p,li,h2,h3,td,th,figcaption,small').forEach(e=>e.append('\n'));D.querySelectorAll(':is(li,td,div)>b:first-child').forEach(e=>e.append(' '));
-  return[...D.querySelectorAll('article section>h2')].map((x,i)=>{const t=x.textContent.trim();const s=x.parentNode;x.remove();const l=s.textContent.split('\n').map(y=>y.replace(/\s+/g,' ').trim()).filter(Boolean);return{n,i:i+1,t,ft:fold(t),l,fl:l.map(fold)}})};
+  D.querySelectorAll('p,li,h2,h3,td,th,figcaption,small').forEach(e=>{e.prepend('\n');e.append('\n')});D.querySelectorAll(':is(li,td,div)>b:first-child').forEach(e=>e.append(' '));
+  return[...D.querySelectorAll('article section>h2')].map((x,i)=>{const t=x.textContent.trim();const s=x.parentNode;x.remove();const l=s.textContent.split('\n').map(y=>y.replace(/\s+/g,' ').trim()).filter(Boolean);return{n,i:i+1,t,ft:fold(t),l,fl:l.map(fold)}}).filter(s=>s.l.length)};
  let book=null;
  const load=()=>book??=Promise.all(ORDER.map(async n=>{const r=await fetch(FILE(n));if(!r.ok)throw Error(FILE(n));return cut(n,await r.text())})).then(a=>a.flat()).catch(e=>{book=null;throw e});
  const words=q=>[...new Set(fold(q).split(/\s+/).filter(Boolean))];

@@ -29,7 +29,7 @@ const find=async()=>{const ck=(n,c,x='')=>{if(!c)ng('検索 '+n,x)},f=document.c
  await ask('金利');const a=num();r=await ask('金利 物価');const b=num();ck('2つの言葉',b>0&&b<a,a+' '+b);r=await ask('金利　物価');ck('全角の空白',num()===b);
  r=await ask('ＰＢＲ');const c=num();await ask('pbr');ck('全角と小文字',c>0&&num()===c,c+' '+num());
  r=await ask('演習');ck('題が先',r[0].querySelector('b mark'));r=await ask('株');ck('20件まで',r.length===20&&!!D.getElementById('fm'),r.length);const all=num();D.getElementById('fm').click();await w(400);ck('残りも出す',D.querySelectorAll('#fl li').length===all);
- r=await ask('ぬぬぬぬ');ck('見つからない',!r.length&&D.querySelector('#fn a'));r=await ask('<b>(');ck('記号',!r.length&&!D.querySelector('#fn b'));r=await ask(' ');ck('空',!r.length&&!D.getElementById('fn').textContent&&!V(f).location.search);
+ r=await ask('株数会社');ck('式と注記の境目',!r.length);r=await ask('出典');ck('本文の無い節',r.every(x=>x.querySelector('span').textContent));r=await ask('ぬぬぬぬ');ck('見つからない',!r.length&&D.querySelector('#fn a'));r=await ask('<b>(');ck('記号',!r.length&&!D.querySelector('#fn b'));r=await ask(' ');ck('空',!r.length&&!D.getElementById('fn').textContent&&!V(f).location.search);
  D=await go('index.html?q='+encodeURIComponent('減損'));for(let i=0;i<60&&!D.querySelector('#fl li');i++)await w(200);ck('言葉つきで開く',D.querySelector('#fl li'));
  D=await go(h);const s=D.getElementById(h.split('#')[1]);ck('飛び先',s&&/ロックアップ/.test(s.textContent),h);f.remove()},V=f=>f.contentWindow;
 const LN=new Set();
