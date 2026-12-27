@@ -136,11 +136,8 @@
 </section>
 </article></div>
 </main>
-<script src="../js/words.js"></script><script src="../js/parts.js"></script><script src="../js/progress.js"></script><script src="book.js"></script>
+<script src="../js/words.js"></script><script src="../js/parts.js"></script><script src="../js/progress.js"></script><script src="book.js"></script><script src="value.js"></script>
 <script>
-// 会社の値段。g=2年目からの成長、m=営業利益率、r=見返り、q=11年目からの成長。億円
-const SH=.49242247,TAXR=.304,LEASE=.00264,KEEP=616.51,INV=(1348.52+60-676.51)/3014.83;
-const dcf=({g,m,r,q})=>{let S=3014.83,p=0;const a=[];for(let t=1;t<=10;t++){const o=S;S=t===1?3337:S*(1+g);const c=(S*(m-LEASE)*(1-TAXR)-(S-o)*INV)/(1+r)**t;a.push(c);p+=c}const z=S*(1+q),l=(z*(m-LEASE)*(1-TAXR)-(z-S)*INV)/(r-q)/(1+r)**10;return{a,p,l,one:(p+l+KEEP)/SH}};
 const MID=dcf({g:.06,m:212/3337,r:.08,q:.01});
 play('roic',[['m','営業利益率',1,15,.05,5.45,F.pc],['k','元手の回転（年）',.5,6,.1,3.1,v=>v.toFixed(1)+'回']],v=>{const a=v.m*(1-TAXR),x=a*v.k;return bars([['ROIC',x,x.toFixed(1)+'%',x>=8?'up':'dn'],['求められる率',8,'8.0%','mu']],Math.max(16,x))+say(`売上100円から、税金の後に<b>${a.toFixed(1)}円</b>が残ります。元手100円では年に<b>${x.toFixed(1)}円</b>。求められる率を${x>=8?'上回ります':'下回ります'}。`)});
 draw('base',()=>pivot([['営業利益',164.2,'＋164'],['税金',-49.9,'−50'],['減価償却',192.7,'＋193'],['リースの支払い',-104.4,'−104'],['投資',-223.3,'−223'],['残り',-20.8,'−21']],230));
