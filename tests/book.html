@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ja"><meta charset="utf-8"><title>本の画面の確認</title><body><pre id=o></pre><script>
 // 本のページを開き、はみ出し・壊れた数字・図表の番号・出典・リンク・つまみの端の値を確かめる
 const out=[],ng=(n,x)=>out.push('NG '+n+' '+x),w=ms=>new Promise(r=>setTimeout(r,ms)),part=new URLSearchParams(location.search).get('part').slice(4),wd=+part;
-const P=['index',...Array.from({length:13},(_,i)=>String(i+1).padStart(2,'0')),'practice-01','practice-02','practice-03','practice-04','appendix'];
+const P=['index',...Array.from({length:13},(_,i)=>String(i+1).padStart(2,'0')),'practice-01','practice-02','practice-03','practice-04','practice-05','appendix'];
 const one=async p=>{const f=document.createElement('iframe');f.style.cssText=`width:${wd}px;height:900px`;f.src=`../site/book/${p}.html`;
  const ld=new Promise(r=>f.onload=r);document.body.append(f);await ld;await w(300);
  const D=f.contentDocument,V=f.contentWindow;const A=D.querySelector('article'),bad=()=>{const t=A.textContent.match(/.{0,20}(NaN|undefined|Infinity|\*\*|\]\(|e\+\d).{0,20}/);if(t)return t[0];const o=[...A.querySelectorAll('output,svg text,td,b')].find(x=>/\d\.\d{6}/.test(x.textContent));return o&&o.textContent};
